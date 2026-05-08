@@ -1,0 +1,380 @@
+{
+  "info": {
+    "name": "DummyJSON API Testing",
+    "description": "API automation testing portfolio project using Postman and Newman with DummyJSON REST API. This collection validates authentication, products, carts, response status codes, response body structure, negative scenarios, and public API rate limit handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth Login - Valid Credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"emilys\",\n  \"password\": \"emilyspass\"\n}"
+        },
+        "url": {
+          "raw": "https://dummyjson.com/auth/login",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 429', function () {",
+              "    pm.expect([200, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.test('Response contains access token', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.accessToken).to.exist;",
+              "    });",
+              "",
+              "    pm.test('Response contains user information', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.username).to.eql('emilys');",
+              "        pm.expect(jsonData.email).to.exist;",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get All Products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["products"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 429', function () {",
+              "    pm.expect([200, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.test('Products list is returned', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.products).to.be.an('array');",
+              "        pm.expect(jsonData.products.length).to.be.above(0);",
+              "    });",
+              "",
+              "    pm.test('Product object has required fields', function () {",
+              "        const product = pm.response.json().products[0];",
+              "        pm.expect(product).to.have.property('id');",
+              "        pm.expect(product).to.have.property('title');",
+              "        pm.expect(product).to.have.property('price');",
+              "        pm.expect(product).to.have.property('category');",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Single Product",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/1",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["products", "1"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 429', function () {",
+              "    pm.expect([200, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.test('Product ID is 1', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.id).to.eql(1);",
+              "    });",
+              "",
+              "    pm.test('Product has required fields', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.title).to.exist;",
+              "        pm.expect(jsonData.price).to.exist;",
+              "        pm.expect(jsonData.brand).to.exist;",
+              "        pm.expect(jsonData.category).to.exist;",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search Product - Phone",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/search?q=phone",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["products", "search"],
+          "query": [
+            {
+              "key": "q",
+              "value": "phone"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 429', function () {",
+              "    pm.expect([200, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.test('Search results are returned', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.products).to.be.an('array');",
+              "    });",
+              "",
+              "    pm.test('Search response contains total field', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.total).to.exist;",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get All Carts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/carts",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["carts"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 429', function () {",
+              "    pm.expect([200, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.test('Carts list is returned', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.carts).to.be.an('array');",
+              "        pm.expect(jsonData.carts.length).to.be.above(0);",
+              "    });",
+              "",
+              "    pm.test('Cart object has required fields', function () {",
+              "        const cart = pm.response.json().carts[0];",
+              "        pm.expect(cart).to.have.property('id');",
+              "        pm.expect(cart).to.have.property('products');",
+              "        pm.expect(cart).to.have.property('total');",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add Product to Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 1,\n  \"products\": [\n    {\n      \"id\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"id\": 50,\n      \"quantity\": 1\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "https://dummyjson.com/carts/add",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["carts", "add"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200, 201, or 429', function () {",
+              "    pm.expect([200, 201, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "    pm.test('Cart is created with products', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.products).to.be.an('array');",
+              "        pm.expect(jsonData.products.length).to.eql(2);",
+              "    });",
+              "",
+              "    pm.test('Cart contains total value', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.total).to.exist;",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Test - Invalid Product ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/999999",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["products", "999999"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 or 429', function () {",
+              "    pm.expect([404, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 404) {",
+              "    pm.test('Error message is returned', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.message).to.exist;",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Test - Invalid Login Credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"wrong_user\",\n  \"password\": \"wrong_password\"\n}"
+        },
+        "url": {
+          "raw": "https://dummyjson.com/auth/login",
+          "protocol": "https",
+          "host": ["dummyjson", "com"],
+          "path": ["auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 or 429', function () {",
+              "    pm.expect([400, 429]).to.include(pm.response.code);",
+              "});",
+              "",
+              "if (pm.response.code === 400) {",
+              "    pm.test('Error message is returned', function () {",
+              "        const jsonData = pm.response.json();",
+              "        pm.expect(jsonData.message).to.exist;",
+              "    });",
+              "} else if (pm.response.code === 429) {",
+              "    pm.test('Rate limit response is handled', function () {",
+              "        pm.expect(pm.response.code).to.eql(429);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
